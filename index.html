@@ -26,16 +26,19 @@
 --tint:light-dark(#0088ff,#0091ff);--green:light-dark(#34c759,#30d158);--red:light-dark(#ff383c,#ff4245);--yellow:light-dark(#ffcc00,#ffd60a);
 --glass:light-dark(#ffffffb8,#2a2a2eb8);--glassHi:light-dark(#ffffffe6,#ffffff2e);--glassEdge:light-dark(#ffffffb3,#ffffff1f);
 --gshadow:0 10px 30px #0000001f,0 2px 6px #00000014;--r:24px;
---tab:62px;--tabB:max(10px,calc(env(safe-area-inset-bottom,0px) - 6px))}
+--tab:62px;--tabB:max(12px,calc(env(safe-area-inset-bottom,0px) - 10px))}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%}
+html,body{margin:0;height:100%;overflow:hidden}
+.scroller{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 body{background:var(--bg);color:var(--label);font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer}
-.glass,.tabbar,.acc,.bk,.rest,.toast,.fab,.seg button[aria-pressed=true]{-webkit-backdrop-filter:blur(20px) saturate(190%);backdrop-filter:blur(20px) saturate(190%)}
+.glass,.tabbar,.acc,.bk,.rest,.toast,.fab{-webkit-backdrop-filter:blur(20px) saturate(190%);backdrop-filter:blur(20px) saturate(190%)}
 .glass{background:var(--glass);border:.5px solid var(--glassEdge);box-shadow:inset 0 1px 0 var(--glassHi),inset 0 -1px 1px #00000008,var(--gshadow)}
 .view{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 0 calc(var(--tab) + var(--tabB) + 48px)}
 body.hasacc .view{padding-bottom:calc(var(--tab) + var(--tabB) + 120px)}
+body.hasrest .view{padding-bottom:calc(var(--tab) + var(--tabB) + 190px)}
+body.hasrest .pbody{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 180px)}
 .lt{padding:6px 22px 10px}
 .lt .d{font-size:15px;color:var(--sec);font-weight:500}
 h1{font-size:34px;font-weight:700;letter-spacing:.01em;margin:2px 0 0;line-height:1.15}
@@ -53,16 +56,38 @@ button.row:active{background:var(--cell2)}
 .chev{width:8px;height:13px;flex:none;color:var(--ter)}
 .tintx{color:var(--tint)}.redx{color:var(--red)}
 .dot{width:10px;height:10px;border-radius:50%;flex:none}
-.seg{display:flex;background:var(--fill);border-radius:999px;padding:3px;margin:0 16px}
-.seg button{flex:1;min-height:34px;border-radius:999px;font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px;transition:background .2s}
-.seg button[aria-pressed=true]{background:light-dark(#fff,#ffffff29);box-shadow:inset 0 1px 0 var(--glassHi),0 3px 10px #00000017;font-weight:600}
-.seg.mini{margin:0;width:200px;flex:none}.seg.mini button{font-size:13px;min-height:30px;padding:0 6px}
-.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:2px 12px 16px;text-align:center}
-.wd{font-size:12px;color:var(--sec);font-weight:600}
-.wn{width:36px;height:36px;margin:5px auto 3px;border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:500}
-.wn.today{color:var(--tint);font-weight:700;box-shadow:inset 0 0 0 2px var(--tint)}
-.wn.done{color:#fff;font-weight:600;box-shadow:inset 0 1px 0 #ffffff59,0 3px 8px #0000001f}
-.wl{font-size:11px;color:var(--sec);height:13px}
+.seg{display:flex;position:relative;background:var(--fill);border-radius:999px;padding:3px;margin:0 16px}
+.seg .thumb{position:absolute;top:3px;bottom:3px;left:3px;width:0;border-radius:999px;background:light-dark(#fff,#ffffff2e);box-shadow:inset 0 1px 0 var(--glassHi),0 3px 10px #0000001c;pointer-events:none}
+.seg button{flex:1;position:relative;z-index:1;min-height:36px;border-radius:999px;font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
+.seg button[aria-pressed=true]{font-weight:600}
+.seg.mini{margin:0;width:204px;flex:none}.seg.mini button{font-size:14px;min-height:32px;padding:0 6px}
+.wk{margin:0 16px 14px;background:var(--cell);border-radius:var(--r);padding:6px 6px 0}
+.wkg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+.wc{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 10px;margin:0 2px;border-radius:18px}
+button.wc:active{background:var(--cell2)}
+.wd{font-size:13px;color:var(--sec);font-weight:600}
+.wn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:500;font-variant-numeric:tabular-nums}
+.wc.today{background:color-mix(in srgb,var(--tint) 11%,transparent)}
+.wc.today .wd,.wc.today .wn{color:var(--tint);font-weight:700}
+.wi{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;position:relative}
+.wi svg{width:18px;height:18px}
+.wi.plan{background:var(--fill);color:var(--sec)}
+.wi.miss{background:var(--fill);color:var(--ter)}
+.wi.miss svg{opacity:.55}
+.wi.done{background:var(--c);color:#fff;box-shadow:inset 0 1px 0 #ffffff59,0 3px 8px color-mix(in srgb,var(--c) 35%,transparent)}
+.wi.off::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--ter)}
+.wi .bd{position:absolute;right:-3px;top:-3px;width:13px;height:13px;border-radius:50%;background:var(--green);border:2px solid var(--cell)}
+.wks{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;border-top:.5px solid var(--sep);margin:0 12px;padding:11px 4px 12px;font-size:15px;color:var(--sec)}
+.wks b{color:var(--label);font-weight:600;font-variant-numeric:tabular-nums}
+.wks span{display:inline-flex;align-items:center;gap:6px}
+.wks svg{width:17px;height:17px}
+.chips{position:relative;display:flex;gap:8px;overflow-x:auto;padding:2px 16px 8px;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;scroll-snap-align:start;height:42px;padding:0 18px 0 14px;border-radius:999px;background:var(--cell);display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;white-space:nowrap;box-shadow:0 1px 2px #0000000f;transition:background .2s,color .2s}
+.chip .dot{background:var(--c)}
+.chip svg{width:17px;height:17px;color:var(--c)}
+.chip[aria-pressed=true]{background:var(--c);color:#fff;box-shadow:inset 0 1px 0 #ffffff59,0 4px 12px color-mix(in srgb,var(--c) 35%,transparent)}
+.chip[aria-pressed=true] .dot{background:#fff}.chip[aria-pressed=true] svg{color:#fff}
 .ring{width:36px;height:36px;flex:none;position:relative;display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--sec)}
 .ring>svg{position:absolute;inset:0;width:100%;height:100%}
 .pill{font-size:13px;font-weight:600;border-radius:999px;padding:4px 10px;white-space:nowrap;background:color-mix(in srgb,var(--yellow) 30%,transparent);color:light-dark(#7a6000,var(--yellow))}
@@ -103,16 +128,15 @@ select.ti{appearance:none;-webkit-appearance:none;color:var(--tint);direction:rt
 .sacts button:disabled{color:var(--ter)}
 .txt{padding:14px 18px;font-size:15px;color:var(--label)}
 /* floating glass tab bar */
-.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:var(--tabB);z-index:30;width:min(440px,calc(100% - 28px));height:var(--tab);border-radius:999px;display:flex;padding:4px;gap:2px;background:var(--glass);border:.5px solid var(--glassEdge);box-shadow:inset 0 1px 0 var(--glassHi),var(--gshadow);transition:width .3s cubic-bezier(.3,.9,.3,1),height .3s}
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:var(--tabB);z-index:30;width:min(440px,calc(100% - 28px));height:var(--tab);border-radius:999px;display:flex;padding:4px;gap:2px;background:var(--glass);border:.5px solid var(--glassEdge);box-shadow:inset 0 1px 0 var(--glassHi),var(--gshadow)}
 .tabbar button{flex:1;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10px;font-weight:600;color:var(--label);transition:background .2s,color .2s}
 .tabbar button.on{color:var(--tint);background:light-dark(#0000000d,#ffffff1f)}
 .tabbar svg{width:26px;height:26px}
-.tabbar.min{width:64px;height:52px}
-.tabbar.min button:not(.on){display:none}
-.tabbar.min button.on{background:none;font-size:0;gap:0}
 /* accessory above the tab bar */
 .acc{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabB) + var(--tab) + 10px);z-index:29;width:min(440px,calc(100% - 28px));min-height:58px;border-radius:999px;display:flex;align-items:center;gap:12px;padding:6px 6px 6px 22px;background:var(--glass);border:.5px solid var(--glassEdge);box-shadow:inset 0 1px 0 var(--glassHi),var(--gshadow)}
-.acc .t{font-weight:600}.acc .st{font-size:13px}
+.acc{animation:rise .35s cubic-bezier(.3,.9,.3,1)}
+.acc .rt{text-align:left}.acc .t{font-weight:600}.acc .st{font-size:13px}
+@keyframes rise{from{opacity:0;transform:translate(-50%,16px) scale(.96)}to{opacity:1;transform:translate(-50%,0)}}
 .accb{min-height:46px;border-radius:999px;background:var(--tint);color:#fff;font-weight:600;font-size:16px;padding:0 20px;box-shadow:inset 0 1px 0 #ffffff59;white-space:nowrap}
 /* pages */
 .page{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -139,12 +163,22 @@ select.ti{appearance:none;-webkit-appearance:none;color:var(--tint);direction:rt
 .fig svg{position:absolute;inset:0;width:100%;height:100%}
 .fig text{font-size:12px;fill:var(--sec)}
 /* rest timer, alert, toast */
-.rest{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabB) + var(--tab) + 10px);z-index:60;border-radius:999px;display:flex;align-items:center;gap:6px;padding:5px 5px 5px 18px;font-weight:600;font-variant-numeric:tabular-nums;background:var(--glass);border:.5px solid var(--glassEdge);box-shadow:inset 0 1px 0 var(--glassHi),var(--gshadow)}
+.rest{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabB) + var(--tab) + 10px);z-index:60;width:min(440px,calc(100% - 28px));min-height:64px;border-radius:999px;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;background:var(--glass);border:.5px solid var(--glassEdge);box-shadow:inset 0 1px 0 var(--glassHi),var(--gshadow);animation:rise .35s cubic-bezier(.3,.9,.3,1)}
 body.hasacc .rest{bottom:calc(var(--tabB) + var(--tab) + 78px)}
-body.inpage .rest{bottom:calc(max(14px,calc(env(safe-area-inset-bottom,0px) - 2px)) + 66px)}
-.rest.end{background:color-mix(in srgb,var(--green) 88%,transparent);color:#fff}
-.rest button{min-width:44px;height:36px;border-radius:999px;background:var(--fill);color:inherit;font-weight:600;padding:0 12px}
-.ovl{position:fixed;inset:0;z-index:80;background:#00000040;display:grid;place-items:center;padding:24px}
+body.inpage .rest{bottom:calc(max(14px,calc(env(safe-area-inset-bottom,0px) - 2px)) + 68px)}
+.rring{width:46px;height:46px;flex:none;position:relative}
+.rring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.rtx{flex:1;display:flex;flex-direction:column;line-height:1.15}
+.rtx small{font-size:13px;color:var(--sec);font-weight:500}
+.rtx b{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.rest button{height:44px;min-width:56px;border-radius:999px;background:var(--fill);color:var(--label);font-weight:600;font-size:15px;padding:0 12px;flex:none}
+.rest button.go{background:var(--tint);color:#fff;box-shadow:inset 0 1px 0 #ffffff59}
+.rest.end{background:color-mix(in srgb,var(--green) 90%,transparent);color:#fff}
+.rest.end .rtx small{color:#ffffffd9}.rest.end button{background:#ffffff33;color:#fff}.rest.end button.go{background:#fff;color:var(--green)}
+.ovl{position:fixed;inset:0;z-index:80;background:#00000040;display:grid;place-items:center;padding:24px;animation:fade .2s ease-out}
+.ovl .alert{animation:pop .32s cubic-bezier(.3,1.3,.5,1)}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:scale(1.12)}}
 .alert{width:300px;border-radius:32px;padding:22px 18px 16px;background:light-dark(#f7f7f8eb,#2c2c2eeb);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:inset 0 1px 0 var(--glassHi),0 20px 50px #0000004d;text-align:center}
 .alert h3{font-size:17px;font-weight:600;margin:0 6px 6px}
 .alert p{font-size:15px;margin:0 6px 18px;line-height:1.35;color:var(--sec)}
@@ -152,18 +186,22 @@ body.inpage .rest{bottom:calc(max(14px,calc(env(safe-area-inset-bottom,0px) - 2p
 .alert .ab button{flex:1;height:48px;border-radius:999px;background:var(--fill);font-size:17px;font-weight:500}
 .alert .ab button+button{background:var(--tint);color:#fff;font-weight:600}
 .alert .ab button.dg{background:var(--red);color:#fff}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabB) + var(--tab) + 14px);z-index:90;padding:12px 20px;border-radius:999px;font-size:15px;font-weight:600;width:max-content;max-width:calc(100vw - 40px);text-align:center;background:var(--glass);border:.5px solid var(--glassEdge);box-shadow:inset 0 1px 0 var(--glassHi),var(--gshadow)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabB) + var(--tab) + 14px);z-index:90;padding:12px 20px;border-radius:24px;line-height:1.3;font-size:15px;font-weight:600;width:max-content;max-width:calc(100vw - 40px);text-align:center;background:var(--glass);border:.5px solid var(--glassEdge);box-shadow:inset 0 1px 0 var(--glassHi),var(--gshadow)}
 body.hasacc .toast{bottom:calc(var(--tabB) + var(--tab) + 82px)}
 body.inpage .toast{bottom:calc(max(14px,calc(env(safe-area-inset-bottom,0px) - 2px)) + 70px)}
+.toast.show{animation:rise .3s cubic-bezier(.3,.9,.3,1)}
+.toast.out{transition:opacity .25s;opacity:0}
+.ck.pop{animation:ckpop .35s cubic-bezier(.3,1.5,.5,1)}
+@keyframes ckpop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
 .file{position:absolute;width:1px;height:1px;opacity:0}
 [hidden]{display:none!important}
 @media (prefers-reduced-transparency:reduce){:root{--glass:light-dark(#f9f9f9,#1d1d1f)}.alert{background:light-dark(#f7f7f8,#2c2c2e)}.fab{background:var(--tint)}}
-@media (prefers-reduced-motion:reduce){.page.in{animation:none}.sw,.sw::after,.tabbar,.ck{transition:none}}
-@media (max-width:360px){.seg.mini{width:168px}.sh,.sr{grid-template-columns:26px minmax(0,1fr) 66px 54px 38px;gap:6px}}
+@media (prefers-reduced-motion:reduce){.page.in,.acc,.rest,.ovl,.ovl .alert,.toast.show,.ck.pop{animation:none}.sw,.sw::after,.ck,.chip{transition:none}}
+@media (max-width:374px){.seg.mini{width:176px}.seg.mini button{font-size:13px}.rest button{min-width:48px;padding:0 9px}.chip{font-size:15px}.sh,.sr{grid-template-columns:26px minmax(0,1fr) 66px 54px 38px;gap:6px}}
 </style>
 </head>
 <body>
-<main class="view" id="view"></main>
+<div class="scroller" id="scroller"><main class="view" id="view"></main></div>
 <nav class="tabbar" id="tabbar" aria-label="Bereiche">
   <button data-act="tab" data-tab="heute" id="tb-heute"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 14h22M6 9v10M22 9v10M9.5 7v14M18.5 7v14"/></svg>Heute</button>
   <button data-act="tab" data-tab="verlauf" id="tb-verlauf"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h20"/><path d="M6 18l5-6 4 3 7-9"/></svg>Verlauf</button>
@@ -172,7 +210,7 @@ body.inpage .toast{bottom:calc(max(14px,calc(env(safe-area-inset-bottom,0px) - 2
 </nav>
 <div class="acc" id="acc" hidden></div>
 <div id="stack"></div>
-<div class="rest" id="rest" hidden role="timer" aria-live="polite"><span id="restT">Pause 2:00</span><button data-act="restPlus">+15</button><button data-act="restStop" aria-label="Pause beenden">✕</button></div>
+<div class="rest" id="rest" hidden role="timer" aria-live="off"><span class="rring"><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" fill="none" stroke="var(--fill)" stroke-width="5"/><circle id="restArc" cx="23" cy="23" r="19" fill="none" stroke="var(--tint)" stroke-width="5" stroke-linecap="round" stroke-dasharray="119.4" stroke-dashoffset="0"/></svg></span><span class="rtx"><small id="restL">Satzpause</small><b id="restT">2:00</b></span><button data-act="restMinus" aria-label="15 Sekunden weniger">−15</button><button data-act="restPlus" aria-label="15 Sekunden mehr">+15</button><button class="go" data-act="restStop" id="restGo">Weiter</button></div>
 <div class="ovl" id="ovl" hidden><div class="alert" role="alertdialog" aria-modal="true"><h3 id="alT"></h3><p id="alM"></p><div class="ab"><button id="alNo">Abbrechen</button><button id="alYes">OK</button></div></div></div>
 <div class="toast" id="toast" hidden></div>
 <input type="file" id="imp" class="file" accept=".json,application/json" aria-label="Backup-Datei wählen">
@@ -219,7 +257,9 @@ const slug=s=>String(s).toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').re
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const CHEV='<svg class="chev" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5l5 5-5 5"/></svg>';
 const CHECK='<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg>';
-const restTxt=s=>s>=60?kg(s/60)+' Min.':s+' Sek.';
+const restTxt=s=>s<60?s+' Sek.':s%60===0?(s/60)+' Min.':`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} Min.`;
+const ICON={kraft:'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 14h22M6.5 9.5v9M21.5 9.5v9M10 7v14M18 7v14"/></svg>',cardio:'<svg viewBox="0 0 28 28" fill="currentColor"><path d="M14 24.2S3.5 18.2 3.5 10.9A5.6 5.6 0 0 1 14 8.1a5.6 5.6 0 0 1 10.5 2.8C24.5 18.2 14 24.2 14 24.2z"/></svg>'};
+const REDUCED=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const unitTxt=ex=>ex.unit==='sec'?'Sek.':'Wdh.';
 const plural=(n,a,b)=>`${n} ${n===1?a:b}`;
 
@@ -282,25 +322,33 @@ const curSel=()=>{if(sel&&(sel==='cardio'||workout(sel)))return sel;if(draft&&wo
 function ring(done,total,color){const r=15,c=2*Math.PI*r,f=total?Math.min(1,done/total):0;
   if(total&&done>=total)return `<span class="ring" style="color:#fff"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="17" fill="var(--green)"/></svg><span style="position:relative">${CHECK}</span></span>`;
   return `<span class="ring"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="${r}" fill="none" stroke="var(--fill)" stroke-width="3"/>${f>0?`<circle cx="17" cy="17" r="${r}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 17 17)"/>`:''}</svg><span style="position:relative">${done}/${total}</span></span>`}
-function weekStrip(){const t=new Date(),mon=new Date(t.getFullYear(),t.getMonth(),t.getDate()-dayIdx(t));
-  return `<div class="week">${DAYS.map((d,i)=>{const dt=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i),ds=iso(dt),done=sessions.filter(s=>s.date===ds);
-    const w=done.find(s=>s.type==='workout'),c=done.find(s=>s.type==='cardio'),bg=w?wcolor(workout(w.wid)):c?'var(--green)':'';const p=plan.schedule[i];
-    return `<div><div class="wd">${d.slice(0,2)}</div><div class="wn${ds===today()?' today':''}${bg?' done':''}" style="${bg?`background:${bg}`:''}">${dt.getDate()}</div><div class="wl">${w?(w.wname||'').replace('Training ',''):p==='kraft'?'Kraft':p==='cardio'?'Cardio':''}</div></div>`}).join('')}</div>`}
+function weekStrip(){const t=new Date(),ti=dayIdx(t),mon=new Date(t.getFullYear(),t.getMonth(),t.getDate()-ti);let kDone=0,cDone=0;
+  const cells=DAYS.map((d,i)=>{const dt=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i),ds=iso(dt),done=sessions.filter(s=>s.date===ds),p=plan.schedule[i];
+    const w=done.find(s=>s.type==='workout'),c=done.find(s=>s.type==='cardio');if(w)kDone++;if(c)cDone++;
+    let cls,col='',ic='',lbl;
+    if(w){cls='done';col=wcolor(workout(w.wid));ic=ICON.kraft;lbl=`${w.wname} erledigt${c?', Cardio erledigt':''}`}
+    else if(c){cls='done';col='var(--green)';ic=ICON.cardio;lbl='Cardio erledigt'}
+    else if(p==='rest'){cls='off';lbl='Ruhetag'}
+    else{cls=i<ti?'miss':'plan';ic=ICON[p];lbl=(p==='kraft'?'Kraft':'Cardio')+(i<ti?' geplant, nicht erledigt':' geplant')}
+    const first=w||c,tag=first?'button':'div';
+    return `<${tag} class="wc${ds===today()?' today':''}"${first?` data-act="openSession" data-id="${esc(first.id)}"`:''} aria-label="${DAYS[i]} ${dt.getDate()}.: ${lbl}"><span class="wd">${d.slice(0,2)}</span><span class="wn">${dt.getDate()}</span><span class="wi ${cls}" style="${col?`--c:${col}`:''}">${ic}${w&&c?'<i class="bd"></i>':''}</span></${tag}>`}).join('');
+  const kPlan=plan.schedule.filter(x=>x==='kraft').length,cPlan=plan.schedule.filter(x=>x==='cardio').length;
+  return `<div class="wk"><div class="wkg">${cells}</div><div class="wks"><span>Diese Woche</span><span style="color:var(--tint)">${ICON.kraft}<b>${kDone} von ${kPlan}</b></span><span style="color:var(--green)">${ICON.cardio}<b>${cDone} von ${cPlan}</b></span></div></div>`}
 function renderHeute(){
   const s=curSel(),type=plan.schedule[dayIdx(new Date())];
   let h=`<header class="lt"><div class="d">${fmtLong(today())}</div><h1>Heute</h1></header>${weekStrip()}
-  <div class="seg" role="group" aria-label="Was trainierst du heute?">${plan.workouts.map(w=>`<button data-act="sel" data-v="${esc(w.id)}" aria-pressed="${s===w.id}" aria-label="${esc(w.name)}">${esc(plan.workouts.length>2?w.name.replace(/^Training\s+/,''):w.name)}</button>`).join('')}<button data-act="sel" data-v="cardio" aria-pressed="${s==='cardio'}">Cardio</button></div>`;
-  if(type==='rest'&&!draftHasDone())h+=`<div class="gf" style="padding-top:10px">Heute ist laut Wochenplan Ruhetag. Du kannst trotzdem trainieren.</div>`;
+  <div class="chips" id="chips" role="group" aria-label="Was trainierst du heute?">${plan.workouts.map(w=>`<button class="chip" data-act="sel" data-v="${esc(w.id)}" aria-pressed="${s===w.id}" style="--c:${wcolor(w)}"><span class="dot"></span>${esc(w.name)}</button>`).join('')}<button class="chip" data-act="sel" data-v="cardio" aria-pressed="${s==='cardio'}" style="--c:var(--green)">${ICON.cardio}Cardio</button></div>`;
+  if(type==='rest'&&!draftHasDone())h+=`<div class="gf" style="padding-top:4px">Heute ist laut Wochenplan Ruhetag. Du kannst trotzdem trainieren.</div>`;
   if(s==='cardio')return h+cardioForm();
   const w=workout(s);if(!w)return h+`<div class="empty">Lege unter „Plan“ ein Training an.</div>`;
   const nxt=nextWid()===w.id&&!(draft&&draft.wid===w.id);
-  h+=`<div class="gh">${introOn()?`Woche ${weekNo()} · Einstieg: höchstens 2 Sätze pro Übung`:`Woche ${weekNo()}`}${nxt?' · laut Reihenfolge als Nächstes dran':''}</div><ul class="list">`;
+  h+=`<div class="gh">${nxt?'Als Nächstes dran · ':''}Woche ${weekNo()}${introOn()?' · Einstieg: max. 2 Sätze':''}</div><ul class="list">`;
   h+=w.ex.map(ex=>{const d=exDraft(w.id,ex,false),last=lastItem(ex.id),sg=suggestion(ex),tot=d?d.sets.length:targetSets(ex);
-    const lastTxt=last?`zuletzt ${ex.weight&&topW(last)!=null?kg(topW(last))+' kg × ':''}${last.sets.map(x=>x.r).join(', ')}${ex.unit==='sec'?' Sek.':''}`:'noch kein Eintrag';
-    return `<button class="row ind" data-act="openEx" data-w="${esc(w.id)}" data-id="${esc(ex.id)}">${ring(doneCount(d),tot,wcolor(w))}<span class="rt"><span class="t">${esc(ex.name)}</span><span class="st">${tot} × ${ex.lo}–${ex.hi} ${unitTxt(ex)} · ${lastTxt}</span></span>${sg&&sg.up?`<span class="pill">${ex.weight?'+'+kg(settings.step)+' kg':'mehr'}</span>`:''}${CHEV}</button>`}).join('')+'</ul>';
+    const lastTxt=last?`zuletzt ${ex.weight&&topW(last)!=null?kg(topW(last))+' kg × ':''}${last.sets.map(x=>x.r).join(', ')}${ex.unit==='sec'?' s':''}`:'neu';
+    return `<button class="row ind" data-act="openEx" data-w="${esc(w.id)}" data-id="${esc(ex.id)}">${ring(doneCount(d),tot,wcolor(w))}<span class="rt"><span class="t">${esc(ex.name)}</span><span class="st">${tot} × ${ex.lo}–${ex.hi}${ex.unit==='sec'?' s':''} · ${lastTxt}</span></span>${sg&&sg.up?`<span class="pill">${ex.weight?'+'+kg(settings.step)+' kg':'mehr'}</span>`:''}${CHEV}</button>`}).join('')+'</ul>';
   if(!w.ex.length)h+=`<div class="gf">Dieses Training hat noch keine Übungen. Füge sie unter „Plan“ hinzu.</div>`;
   if(draft&&draft.wid===w.id&&Object.keys(draft.ex).length)h+=`<button class="btn plain" data-act="discard">Eingaben verwerfen</button>`;
-  else h+=`<div class="gf" style="text-align:center;padding-top:14px">Tippe eine Übung an, um loszulegen.</div>`;
+  else if(w.ex.length)h+=`<div class="gf" style="text-align:center;padding-top:14px">Tippe eine Übung an, um loszulegen.</div>`;
   return h;
 }
 let cDraft={ctype:'Laufband',min:30,date:null,note:''};
@@ -323,7 +371,7 @@ function spark(vals,color){if(vals.length<2)return '';const mn=Math.min(...vals)
   return `<svg width="60" height="26" viewBox="0 0 60 26" aria-hidden="true"><polyline points="${vals.map((v,i)=>`${(i/(vals.length-1)*56+2).toFixed(1)},${(23-(v-mn)/r*20).toFixed(1)}`).join(' ')}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
 function exHistory(exId){const out=[];for(const s of workouts()){const it=s.items.find(x=>x.exId===exId);if(it&&it.sets.length)out.push({...it,date:s.date,sid:s.id})}return out}
 function renderVerlauf(){
-  let h=`<header class="lt"><h1>Verlauf</h1></header><div class="seg" role="group" aria-label="Ansicht"><button data-act="hseg" data-v="einheiten" aria-pressed="${histSeg==='einheiten'}">Einheiten</button><button data-act="hseg" data-v="uebungen" aria-pressed="${histSeg==='uebungen'}">Übungen</button></div>`;
+  let h=`<header class="lt"><h1>Verlauf</h1></header><div class="seg" data-k="hseg" role="group" aria-label="Ansicht"><button data-act="hseg" data-v="einheiten" aria-pressed="${histSeg==='einheiten'}">Einheiten</button><button data-act="hseg" data-v="uebungen" aria-pressed="${histSeg==='uebungen'}">Übungen</button></div>`;
   if(!sessions.length)return h+`<div class="empty">Noch nichts gespeichert. Nach deinem ersten Training siehst du hier alle Einheiten und deinen Fortschritt pro Übung.</div>`;
   if(histSeg==='einheiten'){const groups={};for(const s of sessions.slice().reverse()){const k=pd(s.date).toLocaleDateString('de-DE',{month:'long',year:'numeric'});(groups[k]=groups[k]||[]).push(s)}
     return h+Object.entries(groups).map(([k,list])=>`<div class="gh">${k}</div><ul class="list">${list.map(sessionRow).join('')}</ul>`).join('')}
@@ -339,7 +387,7 @@ function renderVerlauf(){
 /* ================= render: Plan ================= */
 function renderPlan(){
   let h=`<header class="lt"><h1>Plan</h1></header><div class="gh">Wochenplan</div><ul class="list">`;
-  h+=DAYS.map((d,i)=>`<li class="row"><span class="t" style="flex:1">${d}</span><span class="seg mini" role="group" aria-label="${d}">${[['kraft','Kraft'],['cardio','Cardio'],['rest','Ruhe']].map(([v,l])=>`<button data-act="sched" data-i="${i}" data-v="${v}" aria-pressed="${plan.schedule[i]===v}">${l}</button>`).join('')}</span></li>`).join('');
+  h+=DAYS.map((d,i)=>`<li class="row"><span class="t" style="flex:1">${d}</span><span class="seg mini" data-k="sched${i}" role="group" aria-label="${d}">${[['kraft','Kraft'],['cardio','Cardio'],['rest','Ruhe']].map(([v,l])=>`<button data-act="sched" data-i="${i}" data-v="${v}" aria-pressed="${plan.schedule[i]===v}">${l}</button>`).join('')}</span></li>`).join('');
   const k=plan.schedule.filter(x=>x==='kraft').length;
   h+=`</ul><div class="gf">${k} Kraft-Tage pro Woche. An Kraft-Tagen schlägt die App automatisch das nächste Training aus der Reihenfolge unten vor. Zwischen zwei Kraft-Tagen möglichst einen Tag Pause.</div>`;
   h+=`<div class="gh">Trainings in Reihenfolge</div><ul class="list">${plan.workouts.map(w=>`<button class="row" data-act="openWorkout" data-id="${esc(w.id)}"><span class="dot" style="background:${wcolor(w)}"></span><span class="rt"><span class="t">${esc(w.name)}</span><span class="st">${plural(w.ex.length,'Übung','Übungen')} · ${w.ex.reduce((a,e)=>a+e.sets,0)} Sätze</span></span>${CHEV}</button>`).join('')}
@@ -354,7 +402,7 @@ function renderMehr(){const lb=LS.get('gl.lastBackup'),days=lb?Math.floor((Date.
   </ul><div class="gf">In den ersten 2 Wochen höchstens 2 Sätze pro Übung. Gut nach einer längeren Pause.</div>
   <ul class="list" style="margin-top:20px"><li class="row"><label class="t" for="sTimer" style="flex:1">Pausen-Timer</label><input type="checkbox" class="sw" id="sTimer" data-in="sTimer" ${settings.timer?'checked':''}></li></ul>
   <div class="gf">Startet nach jedem abgehakten Satz die Satzpause aus dem Plan und gibt ein Signal, wenn es weitergeht. Er zählt nur die Pause, nicht die Übung.</div>
-  <div class="gh">Gewichtsschritt beim Steigern</div><div class="seg">${[1,2.5,5].map(v=>`<button data-act="step" data-v="${v}" aria-pressed="${settings.step===v}">${kg(v)} kg</button>`).join('')}</div>
+  <div class="gh">Gewichtsschritt beim Steigern</div><div class="seg" data-k="step">${[1,2.5,5].map(v=>`<button data-act="step" data-v="${v}" aria-pressed="${settings.step===v}">${kg(v)} kg</button>`).join('')}</div>
   <div class="gh">Daten</div><ul class="list">
    <button class="row tintx" data-act="export"><span class="t">Backup speichern</span></button>
    <button class="row tintx" data-act="import"><span class="t">Backup laden</span></button>
@@ -363,7 +411,7 @@ function renderMehr(){const lb=LS.get('gl.lastBackup'),days=lb?Math.floor((Date.
   <div class="gh">Zurücksetzen</div><ul class="list">
    <button class="row redx" data-act="resetPlan"><span class="t">Plan auf Standard zurücksetzen</span></button>
    <button class="row redx" data-act="wipe"><span class="t">Alle Trainingsdaten löschen</span></button></ul>
-  <div class="gf" style="text-align:center;padding-top:24px">Gym-Log 2.1 · ${plural(sessions.length,'Einheit','Einheiten')} gespeichert</div>`}
+  <div class="gf" style="text-align:center;padding-top:24px">Gym-Log 2.2 · ${plural(sessions.length,'Einheit','Einheiten')} gespeichert</div>`}
 
 /* ================= pages ================= */
 const BACK='<svg viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2L2 10l8 8"/></svg>';
@@ -372,11 +420,11 @@ function pageHTML(p){
   if(p.kind==='workout')return pageWorkout(p);if(p.kind==='exEdit')return pageExEdit(p);return{title:'',body:''}}
 function backLabel(i){if(i===0)return{heute:'Heute',verlauf:'Verlauf',plan:'Plan',mehr:'Einstellungen'}[tab];const p=stack[i-1];return pageHTML(p).title}
 function renderStack(anim){
-  const el=$('stack');const keep=el.lastElementChild&&stack.length===el.children.length?el.lastElementChild.scrollTop:0;
+  const prev=segSnap();const el=$('stack');const keep=el.lastElementChild&&stack.length===el.children.length?el.lastElementChild.scrollTop:0;
   el.innerHTML=stack.map((p,i)=>{const o=pageHTML(p);return `<section class="page${anim&&i===stack.length-1?' in':''}" ${i<stack.length-1?'hidden':''} aria-label="${esc(o.title)}"><div class="nav"><div><button class="bk" data-act="back" aria-label="Zurück zu ${esc(backLabel(i))}">${BACK}</button><div class="ttl">${esc(o.title)}</div>${o.right||'<span></span>'}</div></div><div class="pbody">${o.body}</div></section>`}).join('');
   if(!anim&&el.lastElementChild)el.lastElementChild.scrollTop=keep;
   const top=stack[stack.length-1];if(top&&top.kind==='exHist')drawChart(top);
-  document.body.style.overflow=stack.length?'hidden':'';document.body.classList.toggle('inpage',stack.length>0);
+  document.body.classList.toggle('inpage',stack.length>0);placeThumbs(prev);
 }
 function push(p){stack.push(p);renderStack(true)}
 function refresh(){renderTab();if(stack.length)renderStack(false)}
@@ -396,7 +444,7 @@ function pageEx(p){const w=workout(p.w),ex=w&&w.ex.find(e=>e.id===p.id);if(!ex)r
    <div class="sacts"><button data-act="addSet">+ Satz hinzufügen</button><button data-act="rmSet" ${n<=1?'disabled':''}>Letzten entfernen</button></div></div>
    <div class="gf">Tippe auf ✓, wenn der Satz geschafft ist. Leere Felder übernehmen den grauen Vorschlag.</div>
    <div class="gh">Reserve: wie viele Wiederholungen wären noch gegangen?</div>
-   <div class="seg">${[0,1,2,3,4].map(r=>`<button data-act="rir" data-v="${r}" aria-pressed="${!!d&&d.rir===r}">${r===4?'4+':r}</button>`).join('')}</div>
+   <div class="seg" data-k="rir">${[0,1,2,3,4].map(r=>`<button data-act="rir" data-v="${r}" aria-pressed="${!!d&&d.rir===r}">${r===4?'4+':r}</button>`).join('')}</div>
    <div class="gh">Notiz</div><ul class="list"><li><textarea class="note" data-in="exNote" placeholder="z. B. Sitz 5, Lehne 3 oder wie es sich angefühlt hat" aria-label="Notiz">${esc(d?d.note:'')}</textarea></li></ul>
    ${last&&last.note?`<div class="gf">Letztes Mal notiert: ${esc(last.note)}</div>`:''}
    ${ex.hint?`<div class="gh">Technik</div><ul class="list"><li class="txt">${esc(ex.hint)}</li></ul>`:''}
@@ -429,7 +477,7 @@ function drawChart(p){const el=$('chart');if(!el)return;const ex=findEx(p.id),hs
 
 function pageWorkout(p){const w=workout(p.id);if(!w)return{title:'Training',body:'<div class="empty">Gelöscht.</div>'};const i=plan.workouts.indexOf(w);
   const body=`<div class="gh">Name</div><ul class="list"><li class="row"><input class="ti l" data-in="wName" value="${esc(w.name)}" maxlength="30" aria-label="Name des Trainings"></li></ul>
-   <div class="gh">Farbe</div><div class="seg">${COLORS.map((c,ci)=>`<button data-act="wColor" data-v="${ci}" aria-pressed="${w.color===ci}" aria-label="Farbe ${ci+1}"><span class="dot" style="background:${c};display:inline-block;width:16px;height:16px;vertical-align:middle"></span></button>`).join('')}</div>
+   <div class="gh">Farbe</div><div class="seg" data-k="wcolor">${COLORS.map((c,ci)=>`<button data-act="wColor" data-v="${ci}" aria-pressed="${w.color===ci}" aria-label="Farbe ${ci+1}"><span class="dot" style="background:${c};display:inline-block;width:16px;height:16px;vertical-align:middle"></span></button>`).join('')}</div>
    <div class="gh">Übungen</div><ul class="list">${w.ex.map(ex=>`<button class="row" data-act="openExEdit" data-id="${esc(ex.id)}"><span class="rt"><span class="t">${esc(ex.name)}</span><span class="st">${ex.sets} × ${ex.lo}–${ex.hi} ${unitTxt(ex)} · Pause ${restTxt(ex.rest)}${ex.weight?'':' · ohne Gewicht'}</span></span>${CHEV}</button>`).join('')}
    <button class="row tintx" data-act="addEx"><span class="t">Übung hinzufügen</span></button></ul>
    <div class="gh">Reihenfolge</div><ul class="list"><button class="row tintx" data-act="wMove" data-d="-1" ${i===0?'disabled style="opacity:.4"':''}><span class="t">Nach vorne</span></button><button class="row tintx" data-act="wMove" data-d="1" ${i===plan.workouts.length-1?'disabled style="opacity:.4"':''}><span class="t">Nach hinten</span></button></ul>
@@ -441,10 +489,10 @@ function pageExEdit(p){const w=workout(p.w),ex=w&&w.ex.find(e=>e.id===p.id);if(!
   const st=(f,l,v)=>`<li class="row"><span class="t" style="flex:1">${l}</span><span class="val">${v}</span><span class="stp"><button data-act="exStep" data-f="${f}" data-d="-1" aria-label="${l} weniger">−</button><button data-act="exStep" data-f="${f}" data-d="1" aria-label="${l} mehr">+</button></span></li>`;
   const body=`<div class="gh">Name</div><ul class="list"><li class="row"><input class="ti l" data-in="exName" value="${esc(ex.name)}" maxlength="40" aria-label="Name der Übung"></li></ul>
    <div class="gh">Ziel</div><ul class="list">${st('sets','Sätze',ex.sets)}${st('lo',(ex.unit==='sec'?'Sekunden':'Wiederholungen')+' von',ex.lo)}${st('hi','bis',ex.hi)}
-    <li class="row"><span class="t" style="flex:1">Zählen in</span><span class="seg mini" style="width:150px"><button data-act="exUnit" data-v="reps" aria-pressed="${ex.unit==='reps'}">Wdh.</button><button data-act="exUnit" data-v="sec" aria-pressed="${ex.unit==='sec'}">Sek.</button></span></li>
+    <li class="row"><span class="t" style="flex:1">Zählen in</span><span class="seg mini" data-k="unit" style="width:150px"><button data-act="exUnit" data-v="reps" aria-pressed="${ex.unit==='reps'}">Wdh.</button><button data-act="exUnit" data-v="sec" aria-pressed="${ex.unit==='sec'}">Sek.</button></span></li>
     <li class="row"><label class="t" for="exW" style="flex:1">Mit Gewicht</label><input type="checkbox" class="sw" id="exW" data-in="exWeight" ${ex.weight?'checked':''}></li></ul>
    <div class="gf">Sind in allen Sätzen „bis“ erreicht, schlägt die App beim nächsten Mal mehr Gewicht vor.</div>
-   <div class="gh">Pause zwischen den Sätzen</div><div class="seg">${[60,90,120,180].map(v=>`<button data-act="exRest" data-v="${v}" aria-pressed="${ex.rest===v}">${restTxt(v)}</button>`).join('')}</div>
+   <div class="gh">Pause zwischen den Sätzen</div><ul class="list">${st('rest','Pause',restTxt(ex.rest))}</ul>
    <div class="gh">Technik-Hinweis</div><ul class="list"><li><textarea class="note" rows="4" data-in="exHint" placeholder="Worauf achten?" aria-label="Technik-Hinweis">${esc(ex.hint)}</textarea></li></ul>
    <div class="gh">Position im Training</div><ul class="list"><button class="row tintx" data-act="exMove" data-d="-1" ${i===0?'disabled style="opacity:.4"':''}><span class="t">Nach oben</span></button><button class="row tintx" data-act="exMove" data-d="1" ${i===w.ex.length-1?'disabled style="opacity:.4"':''}><span class="t">Nach unten</span></button></ul>
    <ul class="list" style="margin-top:28px"><button class="row redx" data-act="delEx"><span class="t">Übung entfernen</span></button></ul>`;
@@ -452,40 +500,48 @@ function pageExEdit(p){const w=workout(p.w),ex=w&&w.ex.find(e=>e.id===p.id);if(!
 
 /* ================= tab render ================= */
 function renderAcc(){const a=$('acc');let show=false;
-  if(tab==='heute'){const w=workout(curSel());if(w&&draft&&draft.wid===w.id){const dn=Object.values(draft.ex).filter(e=>doneCount(e)>0).length;
-    if(dn){show=true;a.innerHTML=`<span class="rt"><span class="t">${esc(w.name)} läuft</span><span class="st">${dn} von ${plural(w.ex.length,'Übung','Übungen')} erledigt</span></span><button class="accb" data-act="finish">Abschließen</button>`}}}
+  if(tab==='heute'&&draftHasDone()){const w=workout(draft.wid);if(w){const dn=Object.values(draft.ex).filter(e=>doneCount(e)>0).length;show=true;
+    a.innerHTML=`<button class="rt" data-act="sel" data-v="${esc(w.id)}" style="min-height:44px;justify-content:center"><span class="t">${esc(w.name)} läuft</span><span class="st">${dn} von ${plural(w.ex.length,'Übung','Übungen')} erledigt</span></button><button class="accb" data-act="finish">Abschließen</button>`}}
   a.hidden=!show;document.body.classList.toggle('hasacc',show)}
-function renderTab(){renderAcc();$('view').innerHTML=tab==='heute'?renderHeute():tab==='verlauf'?renderVerlauf():tab==='plan'?renderPlan():renderMehr();
-  for(const t of ['heute','verlauf','plan','mehr'])$('tb-'+t).classList.toggle('on',t===tab)}
+function renderTab(){const prev=segSnap();renderAcc();$('view').innerHTML=tab==='heute'?renderHeute():tab==='verlauf'?renderVerlauf():tab==='plan'?renderPlan():renderMehr();
+  for(const t of ['heute','verlauf','plan','mehr'])$('tb-'+t).classList.toggle('on',t===tab);placeThumbs(prev);
+  const ch=document.querySelector('#chips [aria-pressed=true]');if(ch){const c=$('chips');const l=ch.offsetLeft-16,r=ch.offsetLeft+ch.offsetWidth+16-c.clientWidth;if(c.scrollLeft>l)c.scrollLeft=l;else if(c.scrollLeft<r)c.scrollLeft=r}}
+function segSnap(){const m={};document.querySelectorAll('.seg[data-k]').forEach(g=>{const b=g.querySelector('button[aria-pressed=true]');if(b&&b.offsetWidth)m[g.dataset.k]=[b.offsetLeft,b.offsetWidth]});return m}
+function placeThumbs(prev){document.querySelectorAll('.seg[data-k]').forEach(g=>{let t=g.querySelector('.thumb');if(!t){t=document.createElement('i');t.className='thumb';g.prepend(t)}
+  const b=g.querySelector('button[aria-pressed=true]');if(!b||!b.offsetWidth){t.style.opacity=0;return}t.style.opacity=1;const L=b.offsetLeft,W=b.offsetWidth;t.style.left=L+'px';t.style.width=W+'px';
+  const p=prev&&prev[g.dataset.k];if(p&&(p[0]!==L||p[1]!==W)&&!REDUCED()&&t.animate)t.animate([{left:p[0]+'px',width:p[1]+'px'},{left:L+'px',width:W+'px'}],{duration:280,easing:'cubic-bezier(.3,.9,.3,1)'})})}
 
 /* ================= alert / toast ================= */
 function ask(title,msg,yesLabel,yes,danger,no,noLabel){$('alT').textContent=title;$('alM').textContent=msg;$('alYes').textContent=yesLabel;$('alYes').className=danger?'dg':'';$('alNo').textContent=noLabel||'Abbrechen';$('ovl').hidden=false;
   $('alYes').onclick=()=>{$('ovl').hidden=true;yes()};$('alNo').onclick=()=>{$('ovl').hidden=true;no&&no()}}
-let toastT=0;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,2600)}
+let toastT=0,toastT2=0;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;e.classList.remove('out','show');void e.offsetWidth;e.classList.add('show');clearTimeout(toastT);clearTimeout(toastT2);toastT=setTimeout(()=>{e.classList.add('out');toastT2=setTimeout(()=>{e.hidden=true;e.classList.remove('out','show')},260)},2400)}
 
 /* ================= rest timer ================= */
-let rEnd=0,rInt=0,actx=null;
+let rEnd=0,rLen=1,rInt=0,actx=null;
 function beep(){try{if(!actx)return;[0,.28].forEach(o=>{const g=actx.createGain(),osc=actx.createOscillator();osc.frequency.value=880;g.gain.value=.15;osc.connect(g).connect(actx.destination);osc.start(actx.currentTime+o);osc.stop(actx.currentTime+o+.16)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([180,90,180])}catch(e){}}
-function startRest(sec){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}rEnd=Date.now()+sec*1e3;$('rest').hidden=false;$('rest').classList.remove('end');clearInterval(rInt);rTick();rInt=setInterval(rTick,250)}
-function rTick(){const l=Math.ceil((rEnd-Date.now())/1e3);if(l<=0){if(!$('rest').classList.contains('end')){$('rest').classList.add('end');$('restT').textContent='Weiter geht’s';beep();setTimeout(stopRest,8000)}return}$('restT').textContent=`Pause ${Math.floor(l/60)}:${String(l%60).padStart(2,'0')}`}
-function stopRest(){clearInterval(rInt);$('rest').hidden=true}
-
+function startRest(sec){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}rLen=sec;rEnd=Date.now()+sec*1e3;const r=$('rest');r.hidden=false;r.classList.remove('end');document.body.classList.add('hasrest');$('restL').textContent='Satzpause';$('restGo').textContent='Weiter';clearInterval(rInt);rTick();rInt=setInterval(rTick,250)}
+function rTick(){const ms=rEnd-Date.now(),l=Math.ceil(ms/1e3);$('restArc').style.strokeDashoffset=(119.4*Math.min(1,Math.max(0,1-ms/(rLen*1e3)))).toFixed(1);
+  if(l<=0){const r=$('rest');if(!r.classList.contains('end')){r.classList.add('end');$('restL').textContent='Pause vorbei';$('restT').textContent='Los geht’s';$('restGo').textContent='OK';beep();clearInterval(rInt);setTimeout(()=>{if(r.classList.contains('end'))stopRest()},10000)}return}
+  $('restT').textContent=`${Math.floor(l/60)}:${String(l%60).padStart(2,'0')}`}
+function stopRest(){clearInterval(rInt);$('rest').hidden=true;$('rest').classList.remove('end');document.body.classList.remove('hasrest')}
 /* ================= actions ================= */
 const topPage=()=>stack[stack.length-1];
 function curExCtx(){const p=topPage();const w=workout(p.w),ex=w.ex.find(e=>e.id===p.id);return{p,w,ex}}
 function editCtx(){const p=topPage();const w=workout(p.w||p.id);return{p,w,ex:p.kind==='exEdit'?w.ex.find(e=>e.id===p.id):null}}
 const A={
- tab(b){$('tabbar').classList.remove('min');tab=b.dataset.tab;stack.length=0;renderStack();try{history.replaceState(null,'','#'+tab)}catch(e){}renderTab();window.scrollTo(0,0)},
- back(){stack.pop();renderStack();renderTab()},
- sel(b){const v=b.dataset.v;if(draftHasDone()&&v!==draft.wid&&v!=='cardio'&&curSel()!==v){const dw=workout(draft.wid);
-   return ask('Anderes Training starten?',`Dein angefangenes ${dw?dw.name:'Training'} wird verworfen.`,'Verwerfen',()=>{draft=null;saveDraft();sel=v;renderTab()},true)}sel=v;renderTab()},
- openEx(b){push({kind:'ex',w:b.dataset.w,id:b.dataset.id})},
+ tab(b){const same=tab===b.dataset.tab;tab=b.dataset.tab;stack.length=0;renderStack();try{history.replaceState(null,'','#'+tab)}catch(e){}renderTab();if(same)$('scroller').scrollTo({top:0,behavior:REDUCED()?'auto':'smooth'});else $('scroller').scrollTop=0},
+ back(){const el=$('stack').lastElementChild;stack.pop();renderTab();renderStack();
+   if(el&&!REDUCED()&&el.animate){$('stack').appendChild(el);el.classList.remove('in');el.style.pointerEvents='none';const nb=el.querySelector('.fab');if(nb)nb.style.display='none';
+     el.animate([{transform:'translateX(0)'},{transform:'translateX(100%)'}],{duration:280,easing:'cubic-bezier(.3,.8,.3,1)'}).onfinish=()=>el.remove()}},
+ sel(b){sel=b.dataset.v;renderTab()},
+ openEx(b){const w=b.dataset.w,id=b.dataset.id;if(draftHasDone()&&draft.wid!==w){const dw=workout(draft.wid),nw=workout(w);
+   return ask(`${nw?nw.name:'Training'} starten?`,`${dw?dw.name:'Ein anderes Training'} läuft noch. Wenn du wechselst, werden dessen Eingaben verworfen.`,'Wechseln',()=>{draft=null;saveDraft();push({kind:'ex',w,id})},true)}push({kind:'ex',w,id})},
  nextEx(){const{w,ex}=curExCtx();const n=w.ex[w.ex.indexOf(ex)+1];stack[stack.length-1]={kind:'ex',w:w.id,id:n.id};renderStack(true);renderTab()},
  setDone(b){const{w,ex}=curExCtx();const d=exDraft(w.id,ex,true),j=+b.dataset.j,s=d.sets[j];
    if(s.done){s.done=false}else{const row=b.closest('.sr'),iw=row.querySelector('[data-in=setW]'),ir=row.querySelector('[data-in=setR]');
      if(ex.weight&&s.w==null&&iw&&iw.placeholder)s.w=num(iw.placeholder);if(s.r==null&&ir)s.r=num(ir.placeholder);
      if(!s.r)return toast(`Bitte ${ex.unit==='sec'?'Sekunden':'Wiederholungen'} eintragen`);s.done=true;if(settings.timer)startRest(ex.rest)}
-   saveDraft();refresh()},
+   saveDraft();refresh();if(s.done){const c=document.querySelector(`.page:last-child .ck[data-j="${j}"]`);if(c)c.classList.add('pop')}},
  addSet(){const{w,ex}=curExCtx();const d=exDraft(w.id,ex,true);d.sets.push({w:d.sets.length?d.sets[d.sets.length-1].w:null,r:null,done:false});saveDraft();refresh()},
  rmSet(){const{w,ex}=curExCtx();const d=exDraft(w.id,ex,true);if(d.sets.length>1)d.sets.pop();saveDraft();refresh()},
  rir(b){const{w,ex}=curExCtx();const d=exDraft(w.id,ex,true),v=+b.dataset.v;d.rir=d.rir===v?null:v;saveDraft();refresh()},
@@ -495,7 +551,7 @@ const A={
    const open=w.ex.length-items.length;
    const go=()=>{const s={id:uid(draft.date+'-'),type:'workout',wid:w.id,wname:w.name,date:draft.date,createdAt:Date.now(),items};sessions.push(s);sessions.sort(bySort);
      if(!saveSessions()){sessions=sessions.filter(x=>x!==s);return}const ups=items.filter(it=>isUp(it,findEx(it.exId))).length;
-     draft=null;saveDraft();sel=null;stopRest();renderTab();window.scrollTo(0,0);toast(`${w.name} gespeichert${ups?` · nächstes Mal ${ups}× steigern`:''}`)};
+     draft=null;saveDraft();sel=null;stopRest();renderTab();$('scroller').scrollTop=0;toast(`${w.name} gespeichert${ups?` · ${ups}× steigern`:''}`)};
    open?ask('Training abschließen?',`${plural(open,'Übung ist','Übungen sind')} noch offen. Sie werden nicht gespeichert.`,'Abschließen',go):go()},
  discard(){ask('Eingaben verwerfen?','Alle Sätze dieses Trainings werden gelöscht.','Verwerfen',()=>{draft=null;saveDraft();renderTab()},true)},
  cMin(b){cDraft.min=Math.max(5,cDraft.min+ +b.dataset.d);$('cMinV').textContent=cDraft.min+' Min.'},
@@ -515,9 +571,9 @@ const A={
    ask(`${w.name} löschen?`,'Der Verlauf bleibt erhalten.','Löschen',()=>{plan.workouts=plan.workouts.filter(x=>x!==w);if(draft&&draft.wid===w.id){draft=null;saveDraft()}savePlan();sel=null;A.back()},true)},
  addEx(){const{w}=editCtx();let id=uid('ex-');const ex=X(id,'Neue Übung',3,10,12,90,'');w.ex.push(ex);savePlan();renderTab();push({kind:'exEdit',w:w.id,id})},
  openExEdit(b){const{w}=editCtx();push({kind:'exEdit',w:w.id,id:b.dataset.id})},
- exStep(b){const{ex}=editCtx();const f=b.dataset.f,d=+b.dataset.d,max=f==='sets'?10:ex.unit==='sec'?600:50;let v=ex[f]+d*(ex.unit==='sec'&&f!=='sets'?5:1);v=Math.min(max,Math.max(1,v));
+ exStep(b){const{ex}=editCtx();const f=b.dataset.f,d=+b.dataset.d;if(f==='rest'){ex.rest=Math.min(300,Math.max(30,ex.rest+d*15));savePlan();return refresh()}const max=f==='sets'?10:ex.unit==='sec'?600:50;let v=ex[f]+d*(ex.unit==='sec'&&f!=='sets'?5:1);v=Math.min(max,Math.max(1,v));
    ex[f]=v;if(ex.lo>ex.hi){if(f==='lo')ex.hi=ex.lo;else ex.lo=ex.hi}savePlan();refresh()},
- exUnit(b){const{ex}=editCtx();ex.unit=b.dataset.v;if(ex.unit==='sec'){ex.weight=false;if(ex.hi<15){ex.lo=20;ex.hi=40}}savePlan();refresh()},
+ exUnit(b){const{ex}=editCtx();if(ex.unit===b.dataset.v)return;ex.unit=b.dataset.v;if(ex.unit==='sec'){ex.weight=false;if(ex.hi<15){ex.lo=20;ex.hi=40}}else{ex.weight=true;if(ex.hi>30){ex.lo=10;ex.hi=12}}savePlan();refresh()},
  exRest(b){const{ex}=editCtx();ex.rest=+b.dataset.v;savePlan();refresh()},
  exMove(b){const{w,ex}=editCtx();const i=w.ex.indexOf(ex),j=i+ +b.dataset.d;if(j<0||j>=w.ex.length)return;w.ex.splice(i,1);w.ex.splice(j,0,ex);savePlan();refresh()},
  delEx(){const{w,ex}=editCtx();ask(`${ex.name} entfernen?`,'Bisherige Einträge bleiben im Verlauf.','Entfernen',()=>{w.ex=w.ex.filter(e=>e!==ex);if(draft&&draft.ex)delete draft.ex[ex.id];saveDraft();savePlan();A.back()},true)},
@@ -530,7 +586,8 @@ const A={
    if(L.length<2)return toast('Noch keine Einträge.');dl(`gym-log-${today()}.csv`,'﻿'+L.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv')},
  resetPlan(){ask('Plan zurücksetzen?','Wochenplan, Trainings und Übungen werden auf den Standard gesetzt. Dein Verlauf bleibt.','Zurücksetzen',()=>{plan=defaultPlan();savePlan();draft=null;saveDraft();sel=null;renderTab();toast('Plan zurückgesetzt')},true)},
  wipe(){ask('Alle Trainingsdaten löschen?','Alle gespeicherten Einheiten werden von diesem Gerät gelöscht. Speichere vorher ein Backup.','Alles löschen',()=>{sessions=[];saveSessions();draft=null;saveDraft();renderTab();toast('Gelöscht')},true)},
- restPlus(){if($('rest').classList.contains('end')){$('rest').classList.remove('end');rEnd=Date.now()}rEnd+=15e3;clearInterval(rInt);rTick();rInt=setInterval(rTick,250)},
+ restPlus(){const r=$('rest');if(r.classList.contains('end')){startRest(15);return}rEnd+=15e3;rLen+=15;rTick()},
+ restMinus(){const r=$('rest');if(r.classList.contains('end'))return;rEnd-=15e3;rLen=Math.max(1,rLen-15);rTick()},
  restStop(){stopRest()}
 };
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
@@ -543,7 +600,7 @@ const IN={
  wName(t){const{w}=editCtx();w.name=t.value.trim()||'Training';savePlan();document.querySelector('.page:last-child .ttl').textContent=w.name},
  exName(t){const{ex}=editCtx();ex.name=t.value.trim()||'Übung';savePlan();document.querySelector('.page:last-child .ttl').textContent=ex.name},
  exHint(t){const{ex}=editCtx();ex.hint=t.value;savePlan()},
- exWeight(t){const{ex}=editCtx();ex.weight=t.checked;savePlan();refresh()},
+ exWeight(t){const{ex}=editCtx();ex.weight=t.checked;savePlan()},
  sIntro(t){settings.intro=t.checked;saveSettings()},sTimer(t){settings.timer=t.checked;saveSettings()}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=A[b.dataset.act];if(f){e.preventDefault();f(b)}});
@@ -559,8 +616,7 @@ $('imp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.
     else apply(false)}
   catch(err){toast('Das ist keine gültige Backup-Datei.')}});
 
-let lastY=0;window.addEventListener('scroll',()=>{const y=window.scrollY,tb=$('tabbar');if(y>lastY+6&&y>80)tb.classList.add('min');else if(y<lastY-6||y<40)tb.classList.remove('min');lastY=y},{passive:true});
-window.addEventListener('resize',()=>{const t=topPage();if(t&&t.kind==='exHist')drawChart(t)});
+window.addEventListener('resize',()=>{placeThumbs();const t=topPage();if(t&&t.kind==='exHist')drawChart(t)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderTab()});
 
 renderTab();
